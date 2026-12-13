@@ -10,6 +10,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +36,12 @@ jobs:
         with:
           name: WazeOnly-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      # Publish the APK as a rolling "latest" release so there is a stable direct download link.
+      - name: Publish latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest app/build/outputs/apk/debug/app-debug.apk \
+            -t "Latest APK" -n "Automatic build from main"
