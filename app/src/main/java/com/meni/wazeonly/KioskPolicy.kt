@@ -194,7 +194,9 @@ object KioskPolicy {
 
         // 9) Suspend every other launchable / handler app (Chrome, Play Store, Settings, ...).
         step("suspend") {
-            dpm.setPackagesSuspended(admin, arrayOf(WAZE), false)
+            // Make sure Waze and the keyboards are usable even if an earlier build suspended them.
+            val keep = (inputMethodPackages(ctx) + WAZE).toTypedArray()
+            dpm.setPackagesSuspended(admin, keep, false)
             val targets = packagesToSuspend(ctx)
             if (targets.isNotEmpty()) {
                 val failed = dpm.setPackagesSuspended(admin, targets.toTypedArray(), true)
@@ -231,7 +233,21 @@ object KioskPolicy {
         }
         result.removeAll(NEVER_SUSPEND)
         result.remove(ctx.packageName)
+        // Keyboards often have a launcher icon; suspending one would break the admin-code screen.
+        result.removeAll(inputMethodPackages(ctx))
         return result
+    }
+
+    /** Every installed keyboard (input method) package. */
+    private fun inputMethodPackages(ctx: Context): Set<String> {
+        val found = mutableSetOf<String>()
+        step("inputMethods") {
+            val services = ctx.packageManager.queryIntentServices(
+                Intent("android.view.InputMethod"), PackageManager.MATCH_ALL
+            )
+            for (svc in services) found.add(svc.serviceInfo.packageName)
+        }
+        return found
     }
 
     /**

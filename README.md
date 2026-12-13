@@ -14,6 +14,14 @@ all other apps suspended (browser, Play Store, Settings, camera...), install/uni
 no factory reset, safe mode, new users, accounts, VPN, tethering, date/time changes, airplane mode,
 accessibility services, screen capture, camera, USB file transfer, outgoing calls/SMS.
 
+## Admin code (release + uninstall)
+On the first run the app asks you to choose an admin code (min 8 characters, letters and digits).
+Later, touch the screen when the "Waze opens automatically" screen appears (e.g. press Back in Waze),
+tap "קוד מנהל" and enter the code. A correct code removes all restrictions, drops Device Owner and
+starts the uninstall of the app. The code is stored only as a salted PBKDF2 hash, and 5 wrong
+attempts start a growing lockout (30s, 60s, ... up to 1 hour). If the code is forgotten, the only
+ways out are the adb release below (when adb is enabled) or a wipe from recovery.
+
 ## Release (developer only, adb)
 `adb shell am broadcast -a com.meni.wazeonly.RELEASE -n com.meni.wazeonly/.ReleaseReceiver`
 
